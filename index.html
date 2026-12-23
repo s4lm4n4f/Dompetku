@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Catatan pemasukan dan pengeluaran pribadi. Offline-first dan tersimpan di perangkat.">
+  <title>Dompetku — Catatan Keuangan</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div><div class="brand-name">dompetku</div><div class="brand-caption">CATATAN KEUANGAN PRIBADI</div></div>
+      </div>
+      <button class="icon-button" id="settingsButton" aria-label="Pengaturan dan sumber uang" title="Pengaturan">☷</button>
+    </header>
+
+    <main>
+      <section class="intro-row">
+        <div>
+          <p class="eyebrow" id="todayLabel">RINGKASAN HARI INI</p>
+          <h1>Keuangan lebih<br><span class="heading-accent">terarah.</span></h1>
+        </div>
+        <div class="today-pill"><span class="pulse-dot"></span><span id="todayDate">Hari ini</span></div>
+      </section>
+
+      <section class="source-section" aria-label="Filter sumber uang">
+        <div class="section-kicker">SUMBER UANG</div>
+        <div class="source-chips" id="sourceChips"></div>
+      </section>
+
+      <section class="balance-card">
+        <div class="balance-topline"><span>Saldo saat ini</span><span class="balance-tag">TOTAL ASET</span></div>
+        <div class="balance-value" id="totalBalance">Rp0</div>
+        <div class="balance-breakdown" id="balanceBreakdown"></div>
+        <div class="balance-foot"><span>Saldo = saldo awal + pemasukan − pengeluaran</span><span class="balance-icon">↗</span></div>
+      </section>
+
+      <section class="metric-grid" aria-label="Ringkasan bulanan">
+        <article class="metric-card income-card">
+          <div class="metric-heading"><span class="metric-icon">↓</span><span>PEMASUKAN BULAN INI</span></div>
+          <div class="metric-value" id="monthIncome">Rp0</div>
+          <div class="metric-note">Uang masuk</div>
+        </article>
+        <article class="metric-card expense-card">
+          <div class="metric-heading"><span class="metric-icon">↑</span><span>PENGELUARAN BULAN INI</span></div>
+          <div class="metric-value" id="monthExpense">Rp0</div>
+          <div class="metric-note">Uang keluar</div>
+        </article>
+      </section>
+
+      <section class="panel comparison-panel">
+        <div class="panel-heading comparison-heading">
+          <div><p class="section-kicker">KEBIASAAN BELANJA</p><h2>Hemat atau boros?</h2></div>
+          <span class="insight-icon">✳</span>
+        </div>
+        <div class="comparison-tabs" role="tablist" aria-label="Pembanding pengeluaran">
+          <button class="comparison-tab active" data-compare="yesterday" role="tab" aria-selected="true">Vs. kemarin</button>
+          <button class="comparison-tab" data-compare="average" role="tab" aria-selected="false">Vs. rata-rata 7 hari</button>
+        </div>
+        <div class="comparison-content" id="comparisonContent"></div>
+        <p class="fine-print">Perbandingan berdasarkan pengeluaran harian pada sumber uang yang dipilih. “Hemat” berarti pengeluaran lebih rendah, bukan ukuran kondisi keuangan secara keseluruhan.</p>
+      </section>
+
+      <section class="panel chart-panel">
+        <div class="panel-heading chart-heading">
+          <div><p class="section-kicker">ARUS KAS</p><h2>Pemasukan & pengeluaran</h2></div>
+          <span class="chart-period-label" id="chartPeriodLabel">7 hari terakhir</span>
+        </div>
+        <div class="chart-legend"><span><i class="legend-dot income-dot"></i>Pemasukan</span><span><i class="legend-dot expense-dot"></i>Pengeluaran</span></div>
+        <div class="range-tabs" role="group" aria-label="Rentang grafik">
+          <button class="range-tab active" data-range="7">7H</button>
+          <button class="range-tab" data-range="30">30H</button>
+          <button class="range-tab" data-range="90">90H</button>
+          <button class="range-tab" data-range="365">12B</button>
+        </div>
+        <div class="chart-wrap" id="chartWrap" aria-label="Grafik pemasukan dan pengeluaran"></div>
+        <div class="chart-summary" id="chartSummary"></div>
+      </section>
+
+      <section class="history-section">
+        <div class="history-header"><div><p class="section-kicker">AKTIVITAS TERBARU</p><h2>Riwayat transaksi</h2></div><button class="text-button" id="allTransactionsButton">Lihat semua <span>→</span></button></div>
+        <div class="transaction-list" id="transactionList"></div>
+      </section>
+    </main>
+
+    <button class="fab" id="addTransactionButton"><span class="fab-plus">＋</span><span>Catat transaksi</span></button>
+    <nav class="bottom-nav" aria-label="Navigasi utama"><button class="nav-item active" id="homeNav"><span>⌂</span><small>Ringkasan</small></button><button class="nav-item" id="historyNav"><span>≋</span><small>Transaksi</small></button><button class="nav-item" id="backupNav"><span>⇧</span><small>Cadangkan</small></button></nav>
+  </div>
+
+  <div class="modal-backdrop" id="transactionModal" aria-hidden="true">
+    <section class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="transactionModalTitle">
+      <div class="sheet-handle"></div>
+      <div class="modal-head"><div><p class="section-kicker">TRANSAKSI BARU</p><h2 id="transactionModalTitle">Catat transaksi</h2></div><button class="close-button" data-close="transactionModal" aria-label="Tutup">×</button></div>
+      <form id="transactionForm">
+        <div class="type-switch"><button type="button" class="type-option active" data-type="expense">Pengeluaran</button><button type="button" class="type-option" data-type="income">Pemasukan</button></div>
+        <label class="field-label" for="amountInput">Nominal</label>
+        <div class="amount-input-wrap"><span>Rp</span><input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Contoh: 25k atau 25.000" required></div>
+        <div class="amount-hint" id="amountHint">Bisa ketik 25000, 25k, atau 25.000.</div>
+        <div class="form-grid">
+          <div class="form-field"><label class="field-label" for="accountInput">Sumber uang</label><select id="accountInput" name="accountId" required></select></div>
+          <div class="form-field"><label class="field-label" for="dateInput">Tanggal</label><input id="dateInput" name="date" type="date" required></div>
+          <div class="form-field full-field"><label class="field-label" for="categoryInput">Kategori</label><select id="categoryInput" name="category"></select></div>
+          <div class="form-field full-field"><label class="field-label" for="noteInput">Catatan <span class="optional-label">(opsional)</span></label><input id="noteInput" name="note" type="text" maxlength="80" placeholder="Misalnya: makan siang, bensin, gaji"></div>
+        </div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close="transactionModal">Batal</button><button type="submit" class="primary-button" id="saveTransactionButton">Simpan transaksi</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <section class="modal-sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-handle"></div>
+      <div class="modal-head"><div><p class="section-kicker">PREFERENSI</p><h2 id="settingsTitle">Sumber uang & data</h2></div><button class="close-button" data-close="settingsModal" aria-label="Tutup">×</button></div>
+      <div class="settings-content">
+        <div class="settings-section-title">Daftar sumber uang</div>
+        <div id="accountManagerList" class="account-manager-list"></div>
+        <form id="accountForm" class="account-form">
+          <input type="hidden" id="editAccountId">
+          <div class="form-field"><label class="field-label" for="accountNameInput">Nama sumber</label><input id="accountNameInput" maxlength="32" placeholder="Contoh: Tabungan proyek" required></div>
+          <div class="form-field"><label class="field-label" for="openingBalanceInput">Saldo awal (Rp)</label><input id="openingBalanceInput" type="text" inputmode="decimal" placeholder="Contoh: 1.500.000" required></div>
+          <div class="account-form-actions"><button type="button" class="secondary-button" id="cancelAccountEdit" hidden>Batal edit</button><button type="submit" class="primary-button" id="saveAccountButton">Tambah sumber</button></div>
+        </form>
+        <div class="settings-divider"></div>
+        <div class="settings-section-title">Cadangan & pemulihan</div>
+        <p class="settings-help">Data tersimpan di browser perangkat ini. Ekspor cadangan secara berkala agar data tidak hilang saat data browser dibersihkan atau perangkat berganti.</p>
+        <div class="backup-actions"><button class="secondary-button" id="exportBackupButton">Unduh cadangan JSON</button><label class="secondary-button file-label" for="importBackupInput">Pulihkan cadangan</label><input type="file" id="importBackupInput" accept="application/json,.json" hidden></div>
+        <button class="text-button danger-text" id="clearDataButton">Hapus seluruh data transaksi</button>
+        <p class="settings-version">Dompetku · Data hanya disimpan secara lokal, tidak dikirim ke server.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="allTransactionsModal" aria-hidden="true">
+    <section class="modal-sheet history-sheet" role="dialog" aria-modal="true" aria-labelledby="allTransactionsTitle">
+      <div class="sheet-handle"></div><div class="modal-head"><div><p class="section-kicker">ARSIP</p><h2 id="allTransactionsTitle">Semua transaksi</h2></div><button class="close-button" data-close="allTransactionsModal" aria-label="Tutup">×</button></div>
+      <div class="history-filters"><select id="historyTypeFilter"><option value="all">Semua jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select><select id="historyAccountFilter"><option value="all">Semua sumber</option></select></div>
+      <div class="transaction-list full-history-list" id="fullTransactionList"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
